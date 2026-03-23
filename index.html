@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Космический портал | Старт</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #fff;
+    }
+
+    body {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(110, 80, 255, 0.32), transparent 24%),
+        radial-gradient(circle at 82% 28%, rgba(70, 170, 255, 0.28), transparent 24%),
+        radial-gradient(circle at 50% 78%, rgba(210, 120, 255, 0.14), transparent 20%),
+        linear-gradient(180deg, #091034 0%, #1a0d3a 52%, #070914 100%);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ---------- СТАРТОВЫЙ ЭКРАН ---------- */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(110, 80, 255, 0.20), transparent 24%),
+        radial-gradient(circle at 82% 28%, rgba(70, 170, 255, 0.18), transparent 24%),
+        linear-gradient(180deg, #060a1a 0%, #0d1330 52%, #04060d 100%);
+    }
+
+    #starsIntro,
+    #starsMain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .intro-box {
+      position: relative;
+      z-index: 3;
+      padding: 28px 36px;
+      border-radius: 32px;
+      text-align: center;
+      background: rgba(12, 18, 44, 0.26);
+      backdrop-filter: blur(6px);
+      box-shadow:
+        0 0 28px rgba(129, 150, 255, 0.14),
+        inset 0 0 28px rgba(255, 255, 255, 0.04);
+      animation: pulseBox 2.1s ease-in-out infinite;
+    }
+
+    @keyframes pulseBox {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    #tap {
+      margin: 0;
+      font-size: clamp(42px, 8vw, 110px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff, #b88cff, #6fd8ff, #fff0a6, #fff);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 4s linear infinite;
+      text-shadow: 0 0 18px rgba(255,255,255,.18);
+    }
+
+    #tapSub {
+      margin-top: 10px;
+      font-size: clamp(15px, 2vw, 26px);
+      font-weight: 800;
+      color: #e8ecff;
+      opacity: .94;
+      letter-spacing: 1px;
+    }
+
+    @keyframes shine {
+      0% { background-position: 0% center; }
+      100% { background-position: 240% center; }
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+      animation: twinkle var(--dur) ease-in-out infinite;
+      opacity: .9;
+    }
+
+    .star.big {
+      box-shadow: 0 0 14px currentColor, 0 0 28px currentColor;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .14; transform: scale(.5); }
+      50% { opacity: 1; transform: scale(1.45); }
+    }
+
+    /* ---------- ОСНОВНОЙ ЭКРАН (ПОРТАЛ) ---------- */
+    #main {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 32px;
+      overflow: hidden;
+    }
+
+    .main-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at top left, rgba(163,112,255,.05), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(70,198,255,.05), transparent 28%),
+        linear-gradient(180deg, rgba(3,6,18,.03), rgba(3,6,18,.10));
+    }
+
+    .header {
+      position: relative;
+      z-index: 5;
+      margin-top: 6px;
+      text-align: center;
+      padding: 14px 24px;
+      border-radius: 26px;
+      background: rgba(10,16,39,.18);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 0 24px rgba(129,150,255,.10), inset 0 0 20px rgba(255,255,255,.03);
+      max-width: min(1000px, 94vw);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 56px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff, #ffd86b, #b88cff, #6fd8ff, #fff);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine2 5.5s linear infinite;
+    }
+
+    .header p {
+      margin: 8px 0 0;
+      font-size: clamp(14px, 1.6vw, 22px);
+      font-weight: 700;
+      color: #eef6ff;
+    }
+
+    @keyframes shine2 {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* ---------- ЗВЁЗДЫ ПО ВСЕМУ ЭКРАНУ ---------- */
+    #starsMain {
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* ---------- ВИДЕО ---------- */
+    .video-zone {
+      position: relative;
+      z-index: 4;
+      width: min(980px, 94vw);
+      height: clamp(280px, 52vh, 480px);
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-frame {
+      position: relative;
+      z-index: 4;
+      width: min(860px, 88vw);
+      border-radius: 28px;
+      padding: 10px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.04)),
+        rgba(7,12,28,.42);
+      box-shadow:
+        0 20px 60px rgba(0,0,0,.40),
+        0 0 40px rgba(120,160,255,.14),
+        inset 0 0 20px rgba(255,255,255,.05);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+    }
+
+    #video {
+      display: block;
+      width: 100%;
+      height: clamp(240px, 46vh, 410px);
+      object-fit: cover;
+      border-radius: 20px;
+      filter: brightness(.95) saturate(1.15) contrast(1.05);
+      background: #020611;
+    }
+
+    /* ========== НОВАЯ КОСМИЧЕСКАЯ КНОПКА (сине-лавандово-голубая, переливающаяся, поменьше) ========== */
+    .start-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: auto;
+      margin-bottom: 20px;
+    }
+
+    .start-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #3b3b9e 0%, #6b4e9e 35%, #3f87ce 70%, #7aa2f7 100%);
+      background-size: 180% 180%;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 60px;
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 900;
+      font-family: 'Segoe UI', 'Orbitron', monospace;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 6px rgba(255,255,255,0.6), 0 1px 2px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: all 0.1s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 
+        0 8px 0 #2a2a6e,
+        0 12px 24px rgba(0, 0, 0, 0.5),
+        inset 0 1px 2px rgba(255, 255, 255, 0.5),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+      transform: translateY(-3px);
+      z-index: 15;
+      backdrop-filter: blur(2px);
+      min-width: 220px;
+      text-align: center;
+      animation: cosmicFlow 3.2s ease infinite alternate;
+    }
+
+    /* переливающийся градиент в движении */
+    @keyframes cosmicFlow {
+      0% {
+        background-position: 0% 50%;
+        box-shadow: 0 8px 0 #2a2a6e, 0 12px 24px rgba(0, 0, 0, 0.5), inset 0 1px 3px rgba(255,255,240,0.6), 0 0 8px rgba(100,150,255,0.4);
+      }
+      50% {
+        background-position: 70% 50%;
+        box-shadow: 0 8px 0 #2a2a6e, 0 14px 28px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255,255,245,0.7), 0 0 20px rgba(150,180,255,0.7);
+      }
+      100% {
+        background-position: 100% 50%;
+        box-shadow: 0 8px 0 #2a2a6e, 0 12px 24px rgba(0, 0, 0, 0.5), inset 0 1px 3px rgba(255,255,240,0.6), 0 0 12px rgba(120,170,255,0.55);
+      }
+    }
+
+    .start-btn::before {
+      content: "✨";
+      font-size: 1.4rem;
+      filter: drop-shadow(0 0 4px #aac9ff);
+      transition: all 0.2s ease;
+      margin-right: 6px;
+    }
+
+    .start-btn::after {
+      content: "🌙";
+      font-size: 1.3rem;
+      filter: drop-shadow(0 0 4px #b8d0ff);
+      transition: all 0.2s ease;
+      margin-left: 6px;
+    }
+
+    /* hover-эффект: усиливаем сияние */
+    .start-btn:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #4a4ab8 0%, #7b5cad 35%, #559bdf 70%, #8ab2ff 100%);
+      background-size: 180% 180%;
+      transform: translateY(-2px);
+      box-shadow: 
+        0 6px 0 #2a2a6e,
+        0 16px 30px rgba(0, 0, 0, 0.6),
+        inset 0 1px 3px rgba(255, 255, 255, 0.7),
+        0 0 26px rgba(130, 180, 255, 0.8);
+      animation: cosmicFlow 1.8s ease infinite alternate;
+    }
+
+    .start-btn:active {
+      transform: translateY(5px);
+      box-shadow: 
+        0 3px 0 #2a2a6e,
+        0 12px 20px rgba(0, 0, 0, 0.5),
+        inset 0 1px 2px rgba(255, 255, 245, 0.5);
+      transition: 0.03s linear;
+    }
+
+    /* уменьшенный размер кнопки: ширина меньше, паддинги компактнее */
+    @media (min-width: 720px) {
+      .start-btn {
+        padding: 10px 28px;
+        min-width: 200px;
+        font-size: 26px;
+      }
+      .start-btn::before { font-size: 1.3rem; }
+      .start-btn::after { font-size: 1.2rem; }
+    }
+
+    /* для мобильных: чуть меньше, но всё равно элегантно */
+    @media (max-width: 680px) {
+      .start-btn {
+        padding: 8px 24px;
+        min-width: 170px;
+        font-size: 22px;
+        letter-spacing: 2px;
+      }
+      .start-btn::before { font-size: 1.1rem; margin-right: 4px; }
+      .start-btn::after { font-size: 1.0rem; margin-left: 4px; }
+    }
+
+    /* дополнительная пульсирующая аура вокруг кнопки (космическое свечение) */
+    .start-btn-glow {
+      position: absolute;
+      width: calc(100% + 16px);
+      height: calc(100% + 16px);
+      border-radius: 80px;
+      background: radial-gradient(circle, rgba(100, 150, 255, 0.5), rgba(80, 100, 220, 0.2), rgba(60, 70, 180, 0.05));
+      filter: blur(16px);
+      z-index: 5;
+      animation: cosmicGlow 2.2s infinite alternate;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    @keyframes cosmicGlow {
+      0% { opacity: 0.3; transform: scale(0.92); background: radial-gradient(circle, rgba(80,120,255,0.4), rgba(60,70,200,0.15)); }
+      100% { opacity: 1; transform: scale(1.1); background: radial-gradient(circle, rgba(130,170,255,0.7), rgba(100,120,240,0.3)); }
+    }
+
+    .start-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .note {
+      position: relative;
+      z-index: 5;
+      margin-top: 12px;
+      text-align: center;
+      font-size: clamp(12px, 1vw, 16px);
+      font-weight: 700;
+      color: #eef6ff;
+      opacity: .9;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(4px);
+      border-radius: 40px;
+      padding: 6px 20px;
+      display: inline-block;
+      margin-left: auto;
+      margin-right: auto;
+      width: fit-content;
+    }
+
+    .bottom-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* небольшой штрих для заголовка, чтоб сочетался */
+    .header p {
+      text-shadow: 0 0 6px rgba(100,150,255,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="intro">
+    <div id="starsIntro"></div>
+    <div class="intro-box">
+      <h1 id="tap">ЖМИ!</h1>
+      <div id="tapSub">Нажми, чтобы открыть космический портал заданий</div>
+    </div>
+  </div>
+
+  <div id="main" class="hidden">
+    <div id="starsMain"></div>
+    <div class="main-overlay"></div>
+
+    <div class="header">
+      <h1>Космический портал знаний</h1>
+      <p>Выбери свой путь к звёздам</p>
+    </div>
+
+    <div class="video-zone">
+      <div class="video-frame">
+        <video id="video" loop playsinline preload="auto">
+          <source src="video/kot.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <!-- одна космическая кнопка СТАРТ, сине-лавандово-голубая, переливающаяся, поменьше -->
+    <div class="bottom-panel">
+      <div class="start-wrapper">
+        <div class="start-btn-glow"></div>
+        <button class="start-btn" id="startGameBtn">СТАРТ</button>
+      </div>
+      <div class="note">🌌 Нажми кнопку «СТАРТ» — приступи к заданию! 🌠</div>
+    </div>
+  </div>
+
+  <script>
+    const intro = document.getElementById('intro');
+    const main = document.getElementById('main');
+    const video = document.getElementById('video');
+    const startBtn = document.getElementById('startGameBtn');
+
+    // === Функция создания мерцающих звезд (усиленная космическая атмосфера) ===
+    function createStars(container, count, maxSize = 3.2, bigChance = 0.18) {
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+
+        if (Math.random() < bigChance) {
+          s.classList.add('big');
+        }
+
+        const size = Math.random() * maxSize + 1.1;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.color = ['#ffffff', '#d7c3ff', '#a8efff', '#b5d0ff', '#cbb2fe'][Math.floor(Math.random() * 5)];
+        s.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+        s.style.animationDelay = (Math.random() * 4) + 's';
+
+        container.appendChild(s);
+      }
+    }
+
+    // === Переход от стартового экрана к порталу (с видео) ===
+    async function openPortal() {
+      intro.classList.add('hidden');
+      main.classList.remove('hidden');
+
+      try {
+        video.currentTime = 0;
+        video.muted = false;
+        video.volume = 1;
+        await video.play();
+      } catch (e) {
+        console.log('Видео со звуком не запустилось автоматически:', e);
+        // если браузер блокирует автовоспроизведение с аудио, пробуем без звука, но пользователь уже кликнул
+        if (video) {
+          video.muted = true;
+          video.play().catch(() => {});
+        }
+      }
+    }
+
+    // === Обработка клика по СТАРТ: переход на nar.html ===
+    function goToNar() {
+      // Визуальный эффект нажатия перед переходом (кнопка уже имеет 3D, добавим небольшую задержку)
+      if (startBtn) {
+        startBtn.style.transform = 'translateY(5px)';
+        startBtn.style.boxShadow = '0 3px 0 #2a2a6e, 0 12px 20px rgba(0, 0, 0, 0.5)';
+        // маленькая "звездная вспышка" - дополнительно для атмосферы
+        const glowRing = document.querySelector('.start-btn-glow');
+        if (glowRing) {
+          glowRing.style.animation = 'none';
+          glowRing.style.opacity = '1';
+          glowRing.style.transform = 'scale(1.2)';
+          setTimeout(() => {
+            glowRing.style.animation = 'cosmicGlow 2.2s infinite alternate';
+          }, 100);
+        }
+        setTimeout(() => {
+          window.location.href = 'nar.html';
+        }, 70);
+      } else {
+        window.location.href = 'nar.html';
+      }
+    }
+
+    // Стартовый экран: клик в любую область
+    intro.addEventListener('click', openPortal);
+
+    // Кнопка СТАРТ ведёт на nar.html (игра-словопад)
+    if (startBtn) {
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToNar();
+      });
+    }
+
+    // Создаём звёздные поля с лёгким космическим оттенком
+    createStars(document.getElementById('starsIntro'), 135, 3.3, 0.22);
+    createStars(document.getElementById('starsMain'), 260, 3.7, 0.28);
+
+    // Дополнительная плавность: если видео не заиграло со звуком, разрешим принудительно при первом тапе по кнопке СТАРТ — не требуется, но оставляем всё элегантно.
+    // Чтобы кнопка выглядела более плавно, добавим эффект при наведении для ПК.
+  </script>
+</body>
+</html>
