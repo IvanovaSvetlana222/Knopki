@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Космический словопад | Наречия</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            overflow: hidden;
+            background: radial-gradient(ellipse at center, #0a0a1a 0%, #020208 100%);
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Segoe UI', 'Orbitron', monospace;
+            position: relative;
+            cursor: none;
+        }
+
+        .video-background {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90vw;
+            height: 90vh;
+            border-radius: 60px;
+            overflow: hidden;
+            z-index: 0;
+            box-shadow: 0 0 0 3px rgba(184,124,247,0.4), 0 25px 50px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        .video-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.6) saturate(1.1);
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px 0 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+            z-index: 10;
+        }
+
+        .info-panel {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            padding: 8px 20px;
+            border-radius: 50px;
+        }
+
+        .score-box, .accuracy-box, .lives-box, .level-box {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-family: 'Orbitron', monospace;
+            text-align: center;
+            min-width: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-emoji {
+            font-size: 1.2rem;
+            filter: drop-shadow(0 0 4px rgba(255,255,255,0.5));
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+            line-height: 1.2;
+            color: #ffea9e;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            color: #ffffffcc;
+        }
+
+        .leaderboard-btn {
+            background: linear-gradient(145deg, #b87cf7, #8b5cf6);
+            border: none;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            box-shadow: 0 4px 0 #5a3a9e;
+            transition: 0.05s linear;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaderboard-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #5a3a9e;
+        }
+
+        .title-area {
+            text-align: center;
+            margin: -65px auto 0;
+            padding: 0;
+            width: 100%;
+            z-index: 10;
+            position: relative;
+        }
+
+        .main-title {
+            font-size: 2.6rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, 
+                #FFD966,
+                #B87CF7,
+                #6FD8FF,
+                #B8FFA0,
+                #FFD966
+            );
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: inline-block;
+            padding: 0 20px;
+            text-shadow: 0 0 30px rgba(128,255,255,0.3);
+            animation: gradientFlow 4s ease infinite;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .main-title:hover {
+            transform: scale(1.02);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            background: linear-gradient(120deg, #FFE5B4, #E6C8FF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 2px;
+            margin-bottom: 0;
+        }
+
+        .game-field {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            margin: 5px 20px 8px;
+            border-radius: 40px;
+            background: transparent;
+            min-height: 150px;
+            z-index: 5;
+        }
+
+        .word-comet {
+            position: absolute;
+            cursor: pointer;
+            z-index: 30;
+            filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.4));
+            animation: floatGlow 0.2s ease-out;
+        }
+
+        .word-card {
+            background: linear-gradient(135deg, #FFA559, #FF6F3C);
+            padding: 12px 28px;
+            border-radius: 55px 18px 55px 18px;
+            font-size: 1.7rem;
+            font-weight: 800;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            color: #2A1A05;
+            box-shadow: 0 8px 0 #B14500;
+            white-space: nowrap;
+        }
+
+        .word-comet[data-variant="lavender"] .word-card {
+            background: linear-gradient(135deg, #D9B8FF, #B87CF7);
+            box-shadow: 0 8px 0 #7B3FBF;
+            color: #FFF8E7;
+        }
+
+        .word-comet[data-variant="teal"] .word-card {
+            background: linear-gradient(135deg, #6EE7D0, #3BB5A8);
+            box-shadow: 0 8px 0 #2A6B6B;
+            color: #FFFEF0;
+        }
+
+        @keyframes floatGlow {
+            0% { opacity: 0; transform: translateY(-25px) scale(0.95);}
+            100% { opacity: 1; transform: translateY(0) scale(1);}
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px 22px;
+            z-index: 10;
+            margin-top: auto;
+        }
+
+        .keyboard-hint {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            padding: 10px 24px;
+            border-radius: 50px;
+            display: flex;
+            gap: 28px;
+            justify-content: center;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255,215,0,0.5);
+            box-shadow: 0 0 15px rgba(255,215,0,0.3);
+        }
+
+        .key-hint-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .key-hint-key {
+            background: linear-gradient(145deg, #2a2a3a, #1a1a2a);
+            border-radius: 12px;
+            padding: 5px 14px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffea9e;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 0 #0a0a1a;
+            font-family: monospace;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .key-hint-item.defis .key-hint-key { background: linear-gradient(145deg, #F0B000, #c98f00); color: #2c1e0a; }
+        .key-hint-item.slitno .key-hint-key { background: linear-gradient(145deg, #B45AFF, #8b3fd9); color: white; }
+        .key-hint-item.razdelno .key-hint-key { background: linear-gradient(145deg, #2F85E0, #1a5cb0); color: white; }
+        .key-hint-item.restart .key-hint-key { background: linear-gradient(145deg, #b87cf7, #8b5cf6); color: white; }
+
+        .key-hint-text {
+            color: white;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .button-panel {
+            display: flex;
+            gap: 22px;
+        }
+
+        .action-btn {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 9px 26px;
+            border: none;
+            border-radius: 55px;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: white;
+            position: relative;
+            transition: all 0.07s linear;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .btn-defis {
+            background: linear-gradient(145deg, #FFD966, #F0B000);
+            color: #2c1e0a;
+            box-shadow: 0 7px 0 #b87a00, 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .btn-defis:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #b87a00, 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-slitno {
+            background: linear-gradient(145deg, #D39CFF, #B45AFF);
+            box-shadow: 0 7px 0 #6a2ecc, 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .btn-slitno:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #6a2ecc, 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-razdelno {
+            background: linear-gradient(145deg, #48D1E0, #2F85E0);
+            box-shadow: 0 7px 0 #1a4d99, 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .btn-razdelno:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #1a4d99, 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:active {
+            transition: 0.02s linear;
+        }
+
+        /* Блок управления: скорость + кнопка сдаться в одном ряду */
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .speed-control {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            padding: 6px 18px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;  
+        }
+
+        .speed-label {
+            font-family: 'Orbitron', monospace;
+            color: #b87cf7;
+            font-size: 0.9rem;
+        }
+
+        .speed-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .speed-mode-btn {
+            background: linear-gradient(145deg, #4a6cf7, #2f4ad0);
+            border: none;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            box-shadow: 0 2px 0 #1a2a8a;
+            transition: 0.05s linear;
+        }
+
+        .speed-mode-btn:active { transform: translateY(2px); box-shadow: 0 0px 0 #1a2a8a; }
+        .speed-mode-btn.active { background: linear-gradient(145deg, #b87cf7, #8b5cf6); box-shadow: 0 0 12px rgba(184,124,247,0.6), 0 2px 0 #5a3a9e; }
+
+        .surrender-btn {
+            background: linear-gradient(145deg, #ff8a7a, #e05a4a);
+    border: none;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 6px 14px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Orbitron', monospace;
+    box-shadow: 0 2px 0 #a13a2a;
+    transition: 0.05s linear;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+        }
+
+        .surrender-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0px 0 #a13a2a;
+       }
+
+        .game-message {
+            position: fixed;
+            bottom: 220px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(20px);
+            padding: 20px 40px;
+            border-radius: 60px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-align: center;
+            z-index: 200;
+            pointer-events: none;
+            white-space: nowrap;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 2px;
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: opacity 0.2s ease;
+            opacity: 0;
+        }
+
+        .game-message.show { opacity: 1; }
+        .game-message.good { color: #c3ff9e; border-color: #9eff7a; background: linear-gradient(135deg, rgba(0,0,0,0.85), rgba(30,40,20,0.85)); }
+        .game-message.error { color: #ffb09c; border-color: #ff8a6b; background: linear-gradient(135deg, rgba(0,0,0,0.85), rgba(50,20,20,0.85)); }
+
+        /* ========== СТАРТОВЫЙ ЭКРАН ========== */
+        .start-screen {
+         position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 130px;                         /* отступ от верха, чтобы заголовок был виден */
+  width: min(950px, 96%);
+  bottom: 20px;                       /* прижимаем к низу с отступом */
+  overflow-y: auto;
+  background: linear-gradient(145deg, #10152e, #080c20);
+  border-radius: 48px;
+  padding: 32px 36px;
+  border: 2px solid rgba(184,124,247,0.5);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 30px rgba(184,124,247,0.2);
+  z-index: 1001;
+  text-align: center;
+  backdrop-filter: blur(12px);
+     }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .panel-title {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+  margin-bottom: 16px;
+  margin-top: 0;
+  background: linear-gradient(45deg, #ffd966, #b87cf7, #6fd8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: 'Orbitron', monospace;
+        }
+
+        .panel-text {
+          font-size: 1.1rem;
+  line-height: 1.5;
+  margin-bottom: 30px;                /* увеличил отступ снизу */
+  opacity: 0.95;
+  color: #fff;
+  text-align: left;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;  
+        }
+
+        .name-wrap {
+         margin: 28px auto 20px auto;        /* увеличил верхний отступ */
+  max-width: 420px;
+  width: 100%;
+        }
+
+       .start-screen .name-wrap label {
+  display: block;
+  margin-bottom: 12px;               /* добавляем отступ между надписью и полем */
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #ffea9e;
+  letter-spacing: 1px;
+        }
+
+        .name-input {
+            width: 100%;
+  padding: 16px 24px;                 /* чуть больше для комфорта */
+  border-radius: 50px;
+  border: 2px solid rgba(184,124,247,0.5);
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 1.2rem;
+  outline: none;
+  text-align: center;
+  font-weight: bold;
+  transition: all 0.2s ease;
+        }
+
+       start-screen .name-input:focus {
+  border-color: #b87cf7;
+  box-shadow: 0 0 15px rgba(184,124,247,0.4);
+        }
+
+       .start-screen .main-menu {
+         display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 80px !important;                /* увеличил отступ сверху */
+  margin-bottom: 8px;
+        }
+
+        .menu-btn, .panel-button {
+            border: none;
+  padding: 16px 38px;                 /* увеличил размер кнопок */
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 60px;
+  color: white;
+  background: linear-gradient(145deg, #b87cf7, #8b5cf6);
+  box-shadow: 0 6px 0 #5a3a9e;
+  cursor: pointer;
+  transition: 0.05s linear;
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 1px;
+        }
+
+        .menu-btn:active, .panel-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #5a3a9e;
+        }
+
+         /* Стили для скролла */
+.start-screen::-webkit-scrollbar {
+  width: 8px;
+}
+
+.start-screen::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+}
+
+.start-screen::-webkit-scrollbar-thumb {
+  background: #b87cf7;
+  border-radius: 10px;
+}
+
+        .hero-start {
+            background: linear-gradient(145deg, #FFD966, #F0B000);
+            box-shadow: 0 5px 0 #b87a00;
+            color: #2c1e0a;
+        }
+
+        /* ========== МОДАЛЬНЫЕ ОКНА ========== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: none;
+        }
+        .modal-backdrop.show {
+            display: block;
+        }
+
+        .modal {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: min(650px, calc(100% - 32px));
+            max-height: 85vh;
+            overflow-y: auto;
+            background: linear-gradient(145deg, #10152e, #080c20);
+            border-radius: 40px;
+            padding: 28px 24px;
+            border: 2px solid rgba(184,124,247,0.5);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 30px rgba(184,124,247,0.2);
+            z-index: 1001;
+            text-align: center;
+            display: none;
+        }
+        .modal.show {
+            display: block;
+            animation: modalGlow 0.3s ease-out;
+        }
+        
+        /* Стили для текста внутри модальных окон */
+        .modal .panel-text,
+        .modal .panel-text *,
+        .gameover-screen .panel-text,
+        .gameover-screen .result-row span,
+        .gameover-screen .result-row b,
+        .gameover-screen .victory-flavor,
+        .gameover-screen .leaderboard-mini li,
+        .gameover-screen .leaderboard-mini h3,
+        .modal .leaders-list li,
+        .modal .leaders-list li *,
+        .start-screen .panel-text,
+        .start-screen .panel-text * {
+            color: #ffffff !important;
+        }
+        
+        .gameover-screen .result-row b {
+            color: #ffea9e !important;
+        }
+        
+        .modal .leaders-list li span {
+            color: #ffffff !important;
+        }
+        
+        .modal .leaders-list li span b {
+            color: #ffea9e !important;
+        }
+        
+        @keyframes modalGlow {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .close-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .small-btn {
+            border: none;
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 40px;
+            color: white;
+            background: linear-gradient(145deg, #b87cf7, #8b5cf6);
+            box-shadow: 0 4px 0 #5a3a9e;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            transition: 0.05s linear;
+        }
+        .small-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #5a3a9e;
+        }
+
+        /* Лидерборд */
+        .leaders-list {
+            list-style: none;
+            margin: 20px 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .leaders-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.08);
+            border-radius: 30px;
+            padding: 12px 18px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+        }
+        .leaders-empty {
+            text-align: center;
+            padding: 30px;
+            color: #aaa;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* Экран завершения игры */
+        .gameover-screen {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: min(650px, calc(100% - 32px));
+            max-height: 85vh;
+            overflow-y: auto;
+            background: linear-gradient(145deg, #10152e, #080c20);
+            border-radius: 40px;
+            padding: 28px 24px;
+            border: 2px solid rgba(184,124,247,0.5);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 30px rgba(184,124,247,0.2);
+            z-index: 1001;
+            text-align: center;
+            display: none;
+        }
+        .gameover-screen.show {
+            display: block;
+            animation: modalGlow 0.3s ease-out;
+        }
+        .result-table {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.08);
+            border-radius: 30px;
+            padding: 12px 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: white;
+        }
+        .record-banner {
+            background: linear-gradient(145deg, #ffd966, #f0b000);
+            color: #2c1e0a;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin: 12px 0;
+            font-size: 1.2rem;
+        }
+        .victory-flavor {
+            font-size: 1rem;
+            color: #ddd;
+            margin-bottom: 10px;
+        }
+        .leaderboard-mini {
+            margin: 20px 0;
+            text-align: left;
+        }
+        .leaderboard-mini h3 {
+            margin-bottom: 12px;
+            color: #ffea9e;
+        }
+        .leaderboard-mini ol {
+            padding-left: 20px;
+            color: white;
+        }
+        .leaderboard-mini li {
+            margin: 8px 0;
+            color: white;
+        }
+
+        .restart-hint {
+            position: fixed;
+            bottom: 12px;
+            right: 18px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: #ffea9e;
+            pointer-events: none;
+            font-family: monospace;
+            z-index: 99;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+
+        .keyboard-note {
+            position: fixed;
+            bottom: 12px;
+            left: 18px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: #b87cf7;
+            pointer-events: none;
+            font-family: monospace;
+            z-index: 99;
+            border: 1px solid rgba(184,124,247,0.3);
+        }
+
+            .start-screen .name-wrap {
+  margin-top: 35px !important;
+  margin-bottom: 25px !important;
+}
+
+.start-screen .name-wrap label {
+  display: block !important;
+  margin-bottom: 14px !important;
+}
+
+.start-screen .main-menu {
+  margin-top: 55px !important;
+  margin-bottom: 20px !important;
+}
+
+.start-screen .menu-btn {
+  margin-top: 0 !important;
+}
+
+.leaderboard-btn {
+  display: none !important;
+}
+        @media (max-width: 750px) {
+            .word-card { font-size: 1.1rem; padding: 8px 18px; }
+            .action-btn { font-size: 1.1rem; padding: 7px 16px; }
+            .main-title { font-size: 1.9rem; }
+            .game-message { font-size: 1.2rem; padding: 14px 28px; bottom: 180px; white-space: nowrap; }
+            .keyboard-hint { gap: 12px; padding: 8px 16px; }
+            .key-hint-key { padding: 3px 10px; font-size: 1rem; min-width: 38px; }
+            .score-box, .accuracy-box, .lives-box, .level-box { min-width: 70px; padding: 5px 10px; }
+            .stat-value { font-size: 1.1rem; }
+            .control-row { gap: 12px; }
+            .surrender-btn { font-size: 0.8rem; padding: 6px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-background">
+        <video class="video-bg" autoplay loop muted playsinline>
+            <source src="video/kosm_fone.mp4" type="video/mp4">
+        </video>
+    </div>
+    
+    <div class="game-container">
+        <div class="top-bar">
+            <div class="info-panel">
+                <div class="score-box">
+                    <div class="stat-emoji">✨</div>
+                    <div class="stat-value" id="scoreValue">0</div>
+                    <div class="stat-label">ОЧКИ</div>
+                </div>
+                <div class="accuracy-box">
+                    <div class="stat-emoji">🎯</div>
+                    <div class="stat-value" id="accuracyValue">100</div>
+                    <div class="stat-label">ТОЧНОСТЬ</div>
+                </div>
+                <div class="lives-box">
+                    <div class="stat-emoji">❤️</div>
+                    <div class="stat-value" id="livesValue">3</div>
+                    <div class="stat-label">ЖИЗНИ</div>
+                </div>
+                <div class="level-box">
+                    <div class="stat-emoji">⭐</div>
+                    <div class="stat-value" id="levelValue">1</div>
+                    <div class="stat-label">УРОВЕНЬ</div>
+                </div>
+            </div>
+            <button class="leaderboard-btn" id="leaderboardBtn">🏆 ТАБЛИЦА ЛИДЕРОВ</button>
+        </div>
+        <div class="title-area">
+            <div class="main-title" id="restartBtn">✨ Космический словопад ✨</div>
+            <div class="subtitle">Дефисное, слитное, раздельное написание наречий</div>
+        </div>
+        
+        <div class="game-field" id="gameField"></div>
+        
+        <div class="control-panel">
+            <div class="keyboard-hint">
+                <div class="key-hint-item defis">
+                    <span class="key-hint-key">1</span>
+                    <span class="key-hint-text">➖ ДЕФИС</span>
+                </div>
+                <div class="key-hint-item slitno">
+                    <span class="key-hint-key">2</span>
+                    <span class="key-hint-text">🔗 СЛИТНО</span>
+                </div>
+                <div class="key-hint-item razdelno">
+                    <span class="key-hint-key">3</span>
+                    <span class="key-hint-text">✂️ РАЗДЕЛЬНО</span>
+                </div>
+                <div class="key-hint-item restart">
+                    <span class="key-hint-key">R</span>
+                    <span class="key-hint-text">🔄 ПЕРЕЗАПУСК</span>
+                </div>
+            </div>
+            
+            <div class="button-panel">
+                <button class="action-btn btn-defis" data-answer="defis">➖ ДЕФИС</button>
+                <button class="action-btn btn-slitno" data-answer="slitno">🔗 СЛИТНО</button>
+                <button class="action-btn btn-razdelno" data-answer="razdelno">✂️ РАЗДЕЛЬНО</button>
+            </div>
+            
+            <!-- Скорость и кнопка Сдаться в одном ряду -->
+            <div class="control-row">
+                <div class="speed-control">
+                    <span class="speed-label">🚀 СКОРОСТЬ</span>
+                    <div class="speed-buttons">
+                        <button class="speed-mode-btn" data-speed="slow">🐢 СПОКОЙНО</button>
+                        <button class="speed-mode-btn" data-speed="medium">⚡ НОРМАЛЬНО</button>
+                        <button class="speed-mode-btn" data-speed="fast">🔥 БЫСТРО</button>
+                    </div>
+                </div>
+                <button class="action-btn surrender-btn" id="giveUpBtn">🏳️ СДАТЬСЯ</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- СТАРТОВЫЙ ЭКРАН -->
+    <div id="startScreen" class="start-screen">
+        <h2 class="panel-title">🚀 Готовы к полёту?</h2>
+        <div class="panel-text">
+            Космические слова падают с неба. Успей выбрать правильный вариант написания, пока слово не достигло нижней части экрана. Ты можешь нажимать на соответствующие кнопки внизу, а можешь управлять прямо с клавиатуры: 1 - дефис, 2 - слитно, 3 - раздельно. 
+        </div>
+        <div class="name-wrap">
+            <label for="playerName" style="color:white;">Имя игрока</label>
+            <input class="name-input" id="playerName" type="text" maxlength="18" placeholder="Например, Лера" value="Космонавт" />
+        </div>
+
+          <div style="height: 50px;"></div>
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 16px 0;">
+            <button class="menu-btn" id="startGameBtn">🎮 СТАРТ!</button>
+            <button class="menu-btn" id="instructionBtnStart">📖 ИНСТРУКЦИЯ</button>
+            <button class="menu-btn" id="leadersBtnStart">🏆 ЛИДЕРЫ</button>
+        </div>
+    </div>
+    
+    <div id="gameMessage" class="game-message"></div>
+    
+    <!-- Модальное окно инструкции (текст БЕЛЫЙ) -->
+    <div id="instructionModal" class="modal">
+        <h2 class="panel-title">📖 Инструкция</h2>
+        <div class="panel-text" style="color:#ffffff !important;">
+            <b>1.</b> На экран падают наречия с пропущенным способом написания: например, <b>(по)новому</b>, <b>(в)одиночку</b>.<br><br>
+            <b>2.</b> Нужно выбрать правильный вариант: <b>ДЕФИС</b> (клавиша 1), <b>СЛИТНО</b> (клавиша 2) или <b>РАЗДЕЛЬНО</b> (клавиша 3).<br><br>
+            <b>3.</b> За правильный ответ начисляются очки, за ошибку или пропуск — теряется жизнь.<br><br>
+            <b>4.</b> Чем выше уровень, тем быстрее падают слова. Можно менять скорость игры в любой момент.<br><br>
+            <b>5.</b> Кнопка <b>Сдаться</b> завершает игру с сохранением результата в таблицу лидеров.<br><br>
+            <b>6.</b> Нажми на заголовок или клавишу <b>R</b>, чтобы начать новую игру.
+        </div>
+        <div class="close-row">
+            <button class="small-btn" id="closeInstructionBtn">Закрыть</button>
+        </div>
+    </div>
+    
+    <!-- Модальное окно лидеров -->
+    <div id="leadersModal" class="modal">
+        <h2 class="panel-title">🏆 Лидеры</h2>
+        <div class="panel-text" style="color:#ffffff !important;">Лучшие результаты сохраняются в браузере на этом компьютере.</div>
+        <ol class="leaders-list" id="leadersList"></ol>
+        <div class="leaders-empty hidden" id="leadersEmpty">Пока нет сохранённых результатов.</div>
+        <div class="close-row" style="justify-content: space-between;">
+            <button class="small-btn" id="clearLeadersBtn">🗑️ Очистить</button>
+            <button class="small-btn" id="closeLeadersBtn">Закрыть</button>
+        </div>
+    </div>
+    
+    <!-- Экран завершения игры -->
+    <div id="gameOverScreen" class="gameover-screen">
+        <h2 class="panel-title" id="gameOverTitle">Полёт завершён</h2>
+        <div class="victory-flavor" id="gameOverFlavor"></div>
+        <div class="record-banner hidden" id="recordBanner">🏆 Новый рекорд! 🏆</div>
+        
+        <div class="result-table">
+            <div class="result-row"><span>✨ Очки</span><b id="resScore">0</b></div>
+            <div class="result-row"><span>🎯 Точность</span><b id="resAccuracy">0%</b></div>
+            <div class="result-row"><span>⭐ Уровень</span><b id="resLevel">1</b></div>
+            <div class="result-row"><span>📝 Слов угадано</span><b id="resWords">0</b></div>
+            <div class="result-row"><span>🔥 Макс. серия</span><b id="resCombo">0</b></div>
+        </div>
+        
+        <div class="leaderboard-mini">
+            <h3>🏅 Лидеры</h3>
+            <ol id="resultLeaders"></ol>
+        </div>
+        
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px;">
+            <button class="small-btn" id="restartGameBtn">🎮 Играть снова</button>
+            <button class="small-btn" id="openFullLeadersBtn">🏆 Полные лидеры</button>
+        </div>
+    </div>
+    
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+    
+    <div class="restart-hint">⭐ КЛИКНИ ПО ЗАГОЛОВКУ → НОВАЯ ИГРА ⭐</div>
+    <div class="keyboard-note">🎮 УПРАВЛЕНИЕ: 1 | 2 | 3 | R</div>
+    
+    <canvas id="cursor-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></canvas>
+
+    <script>
+        // ========== ЗВУКИ ==========
+        const correctAudios = [new Audio('zvuki/9.mp3'), new Audio('zvuki/13.mp3')];
+        const wrongAudios = [new Audio('zvuki/10.mp3'), new Audio('zvuki/11.mp3')];
+        
+        function playRandomCorrect() {
+            const sound = correctAudios[Math.floor(Math.random() * correctAudios.length)];
+            sound.currentTime = 0;
+            sound.play().catch(e => console.log("Audio error:", e));
+        }
+        
+        function playRandomWrong() {
+            const sound = wrongAudios[Math.floor(Math.random() * wrongAudios.length)];
+            sound.currentTime = 0;
+            sound.play().catch(e => console.log("Audio error:", e));
+        }
+        
+        // ========== ТАБЛИЦА ЛИДЕРОВ ==========
+        let leaderboard = [];
+        
+        function loadLeaderboard() {
+            const saved = localStorage.getItem('cosmicWordLeaderboard');
+            if (saved) leaderboard = JSON.parse(saved);
+            else leaderboard = [];
+        }
+        
+        function saveLeaderboard() {
+            localStorage.setItem('cosmicWordLeaderboard', JSON.stringify(leaderboard));
+        }
+        
+        function addScoreToLeaderboard(playerName, score, accuracy, level, words, combo) {
+            const newEntry = { 
+                name: playerName, 
+                score: score, 
+                accuracy: accuracy, 
+                level: level,
+                words: words,
+                combo: combo,
+                date: new Date().toLocaleString() 
+            };
+            leaderboard.push(newEntry);
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10);
+            saveLeaderboard();
+        }
+        
+        function renderLeadersList(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+            if (leaderboard.length === 0) {
+                container.innerHTML = '<li style="text-align:center; color:#aaa;">✨ Пока нет рекордов ✨</li>';
+                return;
+            }
+            leaderboard.forEach((entry, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span><strong>${index + 1}.</strong> ${escapeHtml(entry.name)}</span><span><b>${entry.score}</b> очк.</span><span>${entry.accuracy}%</span>`;
+                container.appendChild(li);
+            });
+        }
+        
+        function escapeHtml(str) { 
+            if (!str) return 'Аноним';
+            return str.replace(/[&<>]/g, function(m) { 
+                if (m === '&') return '&amp;'; 
+                if (m === '<') return '&lt;'; 
+                if (m === '>') return '&gt;'; 
+                return m; 
+            }); 
+        }
+        
+        function showLeaderboardModal() {
+            renderLeadersList('leadersList');
+            const emptyDiv = document.getElementById('leadersEmpty');
+            if (emptyDiv) emptyDiv.classList.toggle('hidden', leaderboard.length > 0);
+            document.getElementById('leadersModal').classList.add('show');
+            document.getElementById('modalBackdrop').classList.add('show');
+        }
+        
+        // ========== СЛОВАРЬ ==========
+        const wordsData = [
+            { text: '(по)новому', type: 'defis' }, { text: '(по)летнему', type: 'defis' }, { text: '(по)дружески', type: 'defis' },
+            { text: '(по)моему', type: 'defis' }, { text: '(по)волчьи', type: 'defis' }, { text: '(по)русски', type: 'defis' },
+            { text: '(по)товарищески', type: 'defis' }, { text: '(во)первых', type: 'defis' }, { text: '(во)вторых', type: 'defis' },
+            { text: '(в)третьих', type: 'defis' }, { text: 'кое(как)', type: 'defis' }, { text: 'где(то)', type: 'defis' },
+            { text: 'когда(нибудь)', type: 'defis' }, { text: 'точь(в)точь', type: 'defis' }, { text: 'еле(еле)', type: 'defis' },
+            { text: 'чуть(чуть)', type: 'defis' }, { text: 'мало(помалу)', type: 'defis' }, { text: 'видимо(невидимо)', type: 'defis' },
+            { text: 'бок(о)бок', type: 'razdelno' }, { text: '(во)время', type: 'slitno' }, { text: '(с)начала', type: 'slitno' },
+            { text: '(из)далека', type: 'slitno' }, { text: '(на)изнанку', type: 'slitno' }, { text: '(в)переди', type: 'slitno' },
+            { text: '(в)плотную', type: 'slitno' }, { text: '(на)утро', type: 'slitno' }, { text: '(на)всегда', type: 'slitno' },
+            { text: '(с)горяча', type: 'slitno' }, { text: '(до)темна', type: 'slitno' }, { text: '(ис)подтишка', type: 'slitno' },
+            { text: '(по)неволе', type: 'slitno' }, { text: '(за)просто', type: 'slitno' }, { text: '(в)слепую', type: 'slitno' },
+            { text: '(со)слепу', type: 'slitno' }, { text: '(на)бекрень', type: 'slitno' }, { text: '(в)тайне', type: 'slitno' },
+            { text: '(в)ручную', type: 'slitno' }, { text: '(в)двое', type: 'slitno' }, { text: '(без)устали', type: 'razdelno' },
+            { text: '(до)отказа', type: 'razdelno' }, { text: '(в)обнимку', type: 'razdelno' }, { text: '(в)открытую', type: 'razdelno' },
+            { text: '(на)лету', type: 'razdelno' }, { text: '(до)смерти', type: 'razdelno' }, { text: '(в)насмешку', type: 'razdelno' },
+            { text: '(без)оглядки', type: 'razdelno' }, { text: '(под)силу', type: 'razdelno' }, { text: '(в)одиночку', type: 'razdelno' },
+            { text: '(на)ходу', type: 'razdelno' }, { text: '(до)упаду', type: 'razdelno' }, { text: '(с)ходу', type: 'razdelno' },
+            { text: '(за)границей', type: 'razdelno' }, { text: '(без)ведома', type: 'razdelno' }, { text: '(на)редкость', type: 'razdelno' },
+            { text: '(под)шумок', type: 'razdelno' }, { text: '(до)завтра', type: 'razdelno' }
+        ];
+
+        const speedSettings = {
+            slow: { baseMultiplier: 0.5, spawn: 3000, scoreFactor: 1, maxWords: 2 },
+            medium: { baseMultiplier: 0.72, spawn: 2300, scoreFactor: 1.35, maxWords: 2 },
+            fast: { baseMultiplier: 0.95, spawn: 1700, scoreFactor: 1.8, maxWords: 2 }
+        };
+
+        const gameArea = document.getElementById('gameField');
+        const scoreEl = document.getElementById('scoreValue');
+        const accuracyEl = document.getElementById('accuracyValue');
+        const livesEl = document.getElementById('livesValue');
+        const levelEl = document.getElementById('levelValue');
+        const messageDiv = document.getElementById('gameMessage');
+        
+        let activeWords = [], animationFrame = null, spawnTimer = null, running = false;
+        let score = 0, correct = 0, totalAnswered = 0, lives = 3, level = 1, speedMultiplier = 1;
+        let spawnInterval = speedSettings.slow.spawn, currentWordId = 0, maxWordsOnScreen = 2, speedMode = 'slow';
+        let wordQueue = [], messageTimeout = null, gameEnded = false;
+        let wordsHit = 0, combo = 0, maxCombo = 0;
+        let currentPlayerName = 'Космонавт';
+        const colorVariants = ['lavender', 'teal', ''];
+
+        loadLeaderboard();
+
+        function shuffleArray(arr) { 
+            for (let i = arr.length - 1; i > 0; i--) { 
+                const j = Math.floor(Math.random() * (i + 1)); 
+                [arr[i], arr[j]] = [arr[j], arr[i]]; 
+            } 
+            return arr; 
+        }
+        
+        function getNextWord() { 
+            if (wordQueue.length === 0) wordQueue = shuffleArray([...wordsData]); 
+            return wordQueue.pop(); 
+        }
+        
+        function updateHUD() {
+            scoreEl.textContent = score;
+            const accuracy = totalAnswered === 0 ? 100 : Math.round((correct / totalAnswered) * 100);
+            accuracyEl.textContent = `${accuracy}%`;
+            levelEl.textContent = level;
+            livesEl.textContent = lives;
+        }
+
+        function showBigMessage(text, isError = false) {
+            if (messageTimeout) clearTimeout(messageTimeout);
+            messageDiv.textContent = text;
+            messageDiv.className = 'game-message show ' + (isError ? 'error' : 'good');
+            messageTimeout = setTimeout(() => messageDiv.classList.remove('show'), 800);
+        }
+
+        function getSpawnX(wordWidth) {
+            const rect = gameArea.getBoundingClientRect();
+            if (rect.width === 0) return 100;
+            const minX = rect.width * 0.2, maxX = rect.width * 0.8 - wordWidth;
+            return Math.min(Math.max(minX + Math.random() * (maxX - minX), 20), rect.width - wordWidth - 10);
+        }
+
+        function createWord() {
+            if (!running || activeWords.length >= maxWordsOnScreen) return null;
+            const data = getNextWord();
+            if (!data) return null;
+            const div = document.createElement('div');
+            div.className = 'word-comet';
+            const variant = colorVariants[Math.floor(Math.random() * colorVariants.length)];
+            if (variant) div.setAttribute('data-variant', variant);
+            const inner = document.createElement('div');
+            inner.className = 'word-card';
+            inner.textContent = data.text;
+            div.appendChild(inner);
+            gameArea.appendChild(div);
+            const wordWidth = Math.min(280, Math.max(140, data.text.length * 18));
+            inner.style.whiteSpace = 'nowrap';
+            const startX = getSpawnX(wordWidth);
+            div.style.left = `${startX}px`;
+            div.style.top = '-90px';
+            const base = speedSettings[speedMode].baseMultiplier;
+            const id = ++currentWordId;
+            activeWords.push({ 
+                id, dom: div, text: data.text, type: data.type, 
+                x: startX, y: -90, 
+                speed: (0.46 + Math.random() * 0.18) * speedMultiplier * base, 
+                wave: Math.random() * Math.PI * 2 
+            });
+            return id;
+        }
+
+        function removeWord(id) { 
+            const index = activeWords.findIndex(w => w.id === id); 
+            if (index >= 0) { 
+                if (activeWords[index].dom) activeWords[index].dom.remove(); 
+                activeWords.splice(index, 1); 
+            } 
+        }
+        
+        function getLowestWord() { 
+            if (!activeWords.length) return null; 
+            return activeWords.reduce((a, b) => (a.y > b.y ? a : b)); 
+        }
+
+        function burstEffect(x, y, isGood) {
+            const colors = isGood ? ['#FFD966', '#B87CF7', '#6FD8FF', '#B8FFA0'] : ['#ffb3b8', '#ff8a7a', '#ff9e8a'];
+            for (let i = 0; i < 12; i++) {
+                const star = document.createElement('div');
+                star.style.cssText = `position:fixed; width:${5+Math.random()*8}px; height:${5+Math.random()*8}px; border-radius:50%; background:${colors[Math.floor(Math.random()*colors.length)]}; left:${x+(Math.random()*40-20)}px; top:${y+(Math.random()*32-16)}px; pointer-events:none; z-index:10000; box-shadow:0 0 8px currentColor; animation:toastFade 0.5s forwards;`;
+                document.body.appendChild(star);
+                setTimeout(() => star.remove(), 500);
+            }
+        }
+
+        // ========== ОСНОВНАЯ ЛОГИКА ==========
+        function answer(type) {
+            if (!running || gameEnded) return;
+            const target = getLowestWord();
+            if (!target) { showBigMessage("🌠 НЕТ СЛОВ", false); return; }
+            
+            totalAnswered++;
+            const isCorrect = (target.type === type);
+            
+            if (isCorrect) {
+                correct++;
+                wordsHit++;
+                combo++;
+                maxCombo = Math.max(maxCombo, combo);
+                const points = Math.round(10 * level * speedSettings[speedMode].scoreFactor);
+                score += points;
+                showBigMessage(`✅ ВЕРНО! +${points}`, false);
+                burstEffect(target.x + target.dom.offsetWidth / 2, target.y + 28, true);
+                playRandomCorrect();
+                removeWord(target.id);
+                if (score > 0 && score % 80 === 0 && level < 23) { 
+                    level++; 
+                    speedMultiplier = Math.min(2.2, speedMultiplier + 0.1); 
+                    spawnInterval = Math.max(1200, spawnInterval - 90); 
+                    showBigMessage(`✨ УРОВЕНЬ ${level}! ✨`, false); 
+                    restartSpawner(); 
+                }
+            } else {
+                combo = 0;
+                score = Math.max(0, score - 6);
+                lives--;
+                showBigMessage(`❌ ОШИБКА! -1 ЖИЗНЬ`, true);
+                burstEffect(target.x + target.dom.offsetWidth / 2, target.y + 28, false);
+                playRandomWrong();
+                removeWord(target.id);
+                if (lives <= 0) { updateHUD(); endGame(); return; }
+            }
+            updateHUD();
+        }
+
+        function loseLifeByMiss(word) {
+            if (!running) return;
+            combo = 0;
+            lives--;
+            totalAnswered++;
+            score = Math.max(0, score - 4);
+            showBigMessage(`💨 ПРОПУСК! -1 ЖИЗНЬ`, true);
+            burstEffect(word.x + word.dom.offsetWidth / 2, window.innerHeight - 140, false);
+            playRandomWrong();
+            removeWord(word.id);
+            updateHUD();
+            if (lives <= 0) endGame();
+        }
+
+        function gameLoop() {
+            if (!running) return;
+            const bottomLimit = window.innerHeight - 150;
+            for (const word of [...activeWords]) {
+                word.y += word.speed;
+                const floatX = Math.sin((word.y / 80) + word.wave) * 4;
+                if (word.dom) { 
+                    word.dom.style.top = `${word.y}px`; 
+                    word.dom.style.left = `${word.x + floatX}px`; 
+                }
+                if (word.y >= bottomLimit) loseLifeByMiss(word);
+            }
+            animationFrame = requestAnimationFrame(gameLoop);
+        }
+
+        function restartSpawner() { 
+            if (spawnTimer) clearInterval(spawnTimer); 
+            spawnTimer = setInterval(() => { 
+                if (running && activeWords.length < maxWordsOnScreen) createWord(); 
+            }, spawnInterval); 
+        }
+
+        function showGameOverScreen(reason, accuracy, newRecord) {
+            const flavorTexts = {
+                surrender: 'Миссия остановлена. Зато можно сразу попробовать снова и побить рекорд!',
+                gameover: 'Космический шторм оказался сильным, но следующая попытка может стать рекордной!'
+            };
+            document.getElementById('gameOverTitle').textContent = reason === 'surrender' ? 'Миссия прервана' : 'Полёт завершён';
+            document.getElementById('gameOverFlavor').textContent = flavorTexts[reason] || flavorTexts.gameover;
+            document.getElementById('recordBanner').classList.toggle('hidden', !newRecord);
+            document.getElementById('resScore').textContent = score;
+            document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('resLevel').textContent = level;
+            document.getElementById('resWords').textContent = wordsHit;
+            document.getElementById('resCombo').textContent = maxCombo;
+            
+            const resultLeaders = document.getElementById('resultLeaders');
+            resultLeaders.innerHTML = '';
+            leaderboard.slice(0, 5).forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.textContent = `${idx + 1}. ${item.name} — ${item.score} очк. (${item.accuracy}%)`;
+                resultLeaders.appendChild(li);
+            });
+            if (leaderboard.length === 0) {
+                resultLeaders.innerHTML = '<li>✨ Пока нет рекордов ✨</li>';
+            }
+            
+            document.getElementById('gameOverScreen').classList.add('show');
+            document.getElementById('modalBackdrop').classList.add('show');
+        }
+
+        function endGame(reason = 'gameover') {
+            gameEnded = true;
+            running = false;
+            if (spawnTimer) clearInterval(spawnTimer);
+            if (animationFrame) cancelAnimationFrame(animationFrame);
+            
+            const finalAccuracy = totalAnswered === 0 ? 0 : Math.round((correct / totalAnswered) * 100);
+            const newRecord = score > 0 && (leaderboard.length < 10 || score > leaderboard[leaderboard.length - 1].score);
+            
+            if (score > 0) {
+                let playerName = prompt('Игра завершена!\n\nВведите ваше имя для таблицы лидеров:', currentPlayerName);
+                if (!playerName || playerName.trim() === '') playerName = 'Аноним';
+                currentPlayerName = playerName.slice(0, 20);
+                addScoreToLeaderboard(currentPlayerName, score, finalAccuracy, level, wordsHit, maxCombo);
+            }
+            
+            showGameOverScreen(reason, finalAccuracy, newRecord);
+        }
+
+        function surrenderGame() {
+            if (!running) return;
+            endGame('surrender');
+        }
+
+        function resetGameState() {
+            activeWords.forEach(w => { if (w.dom) w.dom.remove(); });
+            activeWords = [];
+            score = 0;
+            correct = 0;
+            totalAnswered = 0;
+            lives = 3;
+            level = 1;
+            currentWordId = 0;
+            speedMultiplier = 1;
+            wordsHit = 0;
+            combo = 0;
+            maxCombo = 0;
+            gameEnded = false;
+            const settings = speedSettings[speedMode];
+            spawnInterval = settings.spawn;
+            maxWordsOnScreen = settings.maxWords;
+            wordQueue = shuffleArray([...wordsData]);
+            updateHUD();
+        }
+
+        function startGame() {
+            resetGameState();
+            running = true;
+            createWord();
+            restartSpawner();
+            if (animationFrame) cancelAnimationFrame(animationFrame);
+            animationFrame = requestAnimationFrame(gameLoop);
+            showBigMessage("🚀 ПОЕХАЛИ!", false);
+        }
+
+        function fullRestart() {
+            if (spawnTimer) clearInterval(spawnTimer);
+            if (animationFrame) cancelAnimationFrame(animationFrame);
+            document.getElementById('gameOverScreen').classList.remove('show');
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('modalBackdrop').classList.remove('show');
+            resetGameState();
+            running = false;
+        }
+
+        function changeSpeedMode(mode) {
+            speedMode = mode;
+            const settings = speedSettings[mode];
+            spawnInterval = settings.spawn;
+            maxWordsOnScreen = settings.maxWords;
+            if (running) restartSpawner();
+            const modeName = mode === 'slow' ? 'СПОКОЙНАЯ' : (mode === 'medium' ? 'НОРМАЛЬНАЯ' : 'БЫСТРАЯ');
+            showBigMessage(`⚡ ${modeName}`, false);
+        }
+
+        function initGameFromStart() {
+            const playerNameInput = document.getElementById('playerName');
+            currentPlayerName = playerNameInput.value.trim() || 'Космонавт';
+            document.getElementById('startScreen').classList.add('hidden');
+            startGame();
+        }
+
+        // ========== ОБРАБОТЧИКИ ==========
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            if (btn.id !== 'giveUpBtn') {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (running && !gameEnded) answer(btn.getAttribute('data-answer'));
+                });
+            }
+        });
+
+        document.querySelectorAll('.speed-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.speed-mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                changeSpeedMode(btn.getAttribute('data-speed'));
+            });
+        });
+        document.querySelector('.speed-mode-btn[data-speed="slow"]').classList.add('active');
+
+        document.addEventListener('keydown', function(e) {
+            const key = e.key;
+            if (document.getElementById('startScreen') && !document.getElementById('startScreen').classList.contains('hidden')) {
+                if (key === 'Enter') {
+                    e.preventDefault();
+                    initGameFromStart();
+                }
+                return;
+            }
+            
+            if (key === '1') {
+                e.preventDefault();
+                if (running && !gameEnded) answer('defis');
+            }
+            else if (key === '2') {
+                e.preventDefault();
+                if (running && !gameEnded) answer('slitno');
+            }
+            else if (key === '3') {
+                e.preventDefault();
+                if (running && !gameEnded) answer('razdelno');
+            }
+            else if (key === 'r' || key === 'R') {
+                e.preventDefault();
+                fullRestart();
+                showBigMessage("🔄 ПЕРЕЗАПУСК", false);
+            }
+        });
+
+        document.getElementById('restartBtn').onclick = () => fullRestart();
+        document.getElementById('restartGameBtn').onclick = () => {
+            document.getElementById('gameOverScreen').classList.remove('show');
+            document.getElementById('modalBackdrop').classList.remove('show');
+            initGameFromStart();
+        };
+        document.getElementById('giveUpBtn').onclick = () => surrenderGame();
+        
+        document.getElementById('leaderboardBtn').onclick = () => showLeaderboardModal();
+        document.getElementById('openFullLeadersBtn').onclick = () => {
+            document.getElementById('gameOverScreen').classList.remove('show');
+            showLeaderboardModal();
+        };
+        
+        document.getElementById('startGameBtn').onclick = () => initGameFromStart();
+        document.getElementById('instructionBtnStart').onclick = () => {
+            document.getElementById('instructionModal').classList.add('show');
+            document.getElementById('modalBackdrop').classList.add('show');
+        };
+        document.getElementById('leadersBtnStart').onclick = () => showLeaderboardModal();
+        
+        document.getElementById('closeInstructionBtn').onclick = () => {
+            document.getElementById('instructionModal').classList.remove('show');
+            document.getElementById('modalBackdrop').classList.remove('show');
+        };
+        document.getElementById('closeLeadersBtn').onclick = () => {
+            document.getElementById('leadersModal').classList.remove('show');
+            document.getElementById('modalBackdrop').classList.remove('show');
+        };
+        document.getElementById('clearLeadersBtn').onclick = () => {
+            if (confirm('🗑️ Очистить всю историю рекордов?')) {
+                leaderboard = [];
+                saveLeaderboard();
+                renderLeadersList('leadersList');
+                document.getElementById('leadersEmpty').classList.toggle('hidden', true);
+            }
+        };
+        
+        document.getElementById('modalBackdrop').onclick = () => {
+            document.getElementById('instructionModal').classList.remove('show');
+            document.getElementById('leadersModal').classList.remove('show');
+            document.getElementById('gameOverScreen').classList.remove('show');
+            document.getElementById('modalBackdrop').classList.remove('show');
+        };
+        
+        // ========== ЗВЕЗДНЫЙ ШЛЕЙФ ==========
+        const cursorCanvas = document.getElementById('cursor-canvas');
+        const ctxStars = cursorCanvas.getContext('2d');
+        let starParticles = [];
+        const starColorsSet = ['#FFFFFF', '#FFF0E0', '#E6E0FF', '#D8C9FF', '#C9B6FF', '#40E0D0', '#7FF0E0', '#B0F0E8', '#B87CF7', '#D4A5FF'];
+        
+        class StarTrail {
+            constructor(x, y) {
+                this.x = x; this.y = y; this.size = Math.random() * 8 + 3;
+                this.speedX = (Math.random() - 0.5) * 2; this.speedY = (Math.random() - 0.5) * 2 - 0.8;
+                this.color = starColorsSet[Math.floor(Math.random() * starColorsSet.length)];
+                this.life = 1; this.rotation = Math.random() * Math.PI * 2; this.rotSpeed = (Math.random() - 0.5) * 0.12;
+            }
+            update() { this.x += this.speedX; this.y += this.speedY; this.size *= 0.96; this.life -= 0.025; this.rotation += this.rotSpeed; }
+            draw() {
+                if (this.size < 0.3) return;
+                ctxStars.save();
+                ctxStars.shadowColor = this.color;
+                ctxStars.shadowBlur = 10;
+                ctxStars.fillStyle = this.color;
+                ctxStars.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    let r = i % 2 === 0 ? this.size : this.size / 2.2;
+                    let angle = Math.PI / 5 * i + this.rotation;
+                    let x = this.x + Math.cos(angle) * r, y = this.y + Math.sin(angle) * r;
+                    if (i === 0) ctxStars.moveTo(x, y); else ctxStars.lineTo(x, y);
+                }
+                ctxStars.closePath();
+                ctxStars.fill();
+                ctxStars.restore();
+            }
+        }
+        
+        function resizeStarCanvas() { cursorCanvas.width = window.innerWidth; cursorCanvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeStarCanvas);
+        resizeStarCanvas();
+        
+        window.addEventListener('mousemove', (e) => { for (let i = 0; i < 3; i++) starParticles.push(new StarTrail(e.clientX + (Math.random() - 0.5) * 8, e.clientY + (Math.random() - 0.5) * 8)); });
+        
+        function animateStarTrail() {
+            ctxStars.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
+            for (let i = 0; i < starParticles.length; i++) { 
+                starParticles[i].update(); 
+                starParticles[i].draw(); 
+                if (starParticles[i].life <= 0 || starParticles[i].size <= 0.3) { 
+                    starParticles.splice(i, 1); 
+                    i--; 
+                } 
+            }
+            requestAnimationFrame(animateStarTrail);
+        }
+        animateStarTrail();
+        
+        window.addEventListener('touchmove', (e) => { e.preventDefault(); let touch = e.touches[0]; if (touch) for (let i = 0; i < 4; i++) starParticles.push(new StarTrail(touch.clientX + (Math.random() - 0.5) * 10, touch.clientY + (Math.random() - 0.5) * 10)); });
+        window.addEventListener('touchstart', (e) => { let touch = e.touches[0]; if (touch) for (let i = 0; i < 5; i++) starParticles.push(new StarTrail(touch.clientX + (Math.random() - 0.5) * 12, touch.clientY + (Math.random() - 0.5) * 12)); });
+        
+        const animStyle = document.createElement('style');
+        animStyle.textContent = `@keyframes toastFade { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.3); } }`;
+        document.head.appendChild(animStyle);
+    </script>
+</body>
+</html>
